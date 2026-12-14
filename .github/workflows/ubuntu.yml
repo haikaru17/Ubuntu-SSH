@@ -1,5 +1,5 @@
 name: Ubuntu_Server
-on: 
+on:
   workflow_dispatch:
 defaults:
   run:
@@ -13,8 +13,15 @@ jobs:
       with:
         ssh_key: ${{ secrets.SSH_KEY }}
         key_file: id_ecdsa
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - run: source ubuntu-run.sh
-    - name: Setup tmate session
+    - name: Setup Tailscale SSH
+      env:
+        TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+      run: |
+        curl -fsSL https://tailscale.com/install.sh | sh
+        sudo tailscale up --auth-key="$TS_AUTHKEY" --ssh --hostname=gha-server
+        tailscale ip -4
+    - name: Jaga sesi tetap hidup
       timeout-minutes: 340
-      uses: mxschmitt/action-tmate@master
+      run: sleep 20300
